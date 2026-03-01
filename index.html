@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archonek — AI-Powered Construction Documents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #06080c;
+    --bg-card: #0d1117;
+    --bg-card-hover: #131920;
+    --border: rgba(255,255,255,0.06);
+    --border-accent: rgba(59,130,246,0.25);
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #475569;
+    --blue: #3b82f6;
+    --blue-glow: rgba(59,130,246,0.15);
+    --purple: #8b5cf6;
+    --orange: #f97316;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    z-index: 100;
+    background: rgba(6,8,12,0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .nav-brand svg { width: 28px; height: 28px; }
+
+  .nav-brand span {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-links { display: flex; align-items: center; gap: 8px; }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 10px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 160px 40px 80px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 100px;
+    padding: 6px 18px 6px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #93c5fd;
+    margin-bottom: 28px;
+  }
+
+  .hero-badge-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    max-width: 900px;
+    margin: 0 auto 24px;
+  }
+
+  .hero h1 .gradient {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #3b82f6);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 4s ease infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .hero-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 64px;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .hero-stat-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 100px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    line-height: 1.15;
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+  }
+
+  /* ─── FLOW SECTION ─── */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .flow-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    position: relative;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .flow-step:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+    transform: translateY(-2px);
+  }
+
+  .flow-step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .flow-step-num {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .flow-step-num.gen {
+    width: auto;
+    padding: 0 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .flow-step-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .flow-step-subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .flow-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .tag {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .tag.blue { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); color: #93c5fd; }
+  .tag.purple { background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.2); color: #c4b5fd; }
+  .tag.amber { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); color: #fcd34d; }
+  .tag.green { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.2); color: #86efac; }
+
+  .flow-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  /* ─── GENERATE SECTION (special) ─── */
+  .generate-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.04));
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+
+  .generate-card:hover {
+    border-color: rgba(59,130,246,0.4);
+  }
+
+  .gen-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 10px;
+  }
+
+  .gen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+  }
+
+  /* ─── CONNECTOR ─── */
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .connector svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--text-dim);
+    stroke-width: 2;
+    fill: none;
+    opacity: 0.4;
+  }
+
+  /* ─── NOTES SECTION ─── */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .note-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .note-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .note-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: #fbbf24;
+    stroke-width: 2;
+    fill: none;
+  }
+
+  .note-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    text-align: center;
+    padding: 80px 40px 120px;
+  }
+
+  .cta-box {
+    max-width: 640px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.05));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 24px;
+    padding: 60px 40px;
+  }
+
+  .cta-box h2 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  .cta-box p {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 12px 16px; top: 8px; left: 8px; right: 8px; }
+    .nav-links a:not(.btn-primary) { display: none; }
+    .hero { padding: 130px 20px 60px; }
+    section { padding: 60px 20px; }
+    .flow-two-col { grid-template-columns: 1fr; }
+    .gen-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-stats { gap: 28px; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .cta-box { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#3b82f6"/><path d="M7 21L14 7l7 14" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.5" y1="17" x2="18.5" y2="17" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Archonek</span>
+  </a>
+  <div class="nav-links">
+    <a href="#flow">How It Works</a>
+    <a href="#deliverables">Deliverables</a>
+    <a href="#notes">Notes</a>
+    <a href="#" class="btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    AI-Powered Architecture
+  </div>
+  <h1>Construction documents,<br><span class="gradient">generated instantly.</span></h1>
+  <p>Upload your floor plan. Pick your project type. Get a complete construction document package &mdash; floor plans, code analysis, MEP layouts, and 3D renders &mdash; in minutes, not weeks.</p>
+  <div class="hero-buttons">
+    <a href="#flow" class="btn-primary">
+      See the Flow
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8l5 5 5-5"/></svg>
+    </a>
+    <a href="#" class="btn-outline">Request Access</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-value">20+</div>
+      <div class="hero-stat-label">Document Types</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">5</div>
+      <div class="hero-stat-label">Project Categories</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">10</div>
+      <div class="hero-stat-label">Provinces + States</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">50+</div>
+      <div class="hero-stat-label">Sample Plans</div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOW -->
+<section id="flow">
+  <div class="section-label">User Flow</div>
+  <div class="section-title">From upload to delivery<br>in 8 steps.</div>
+  <div class="section-desc">Every step is designed to capture exactly what your project needs &mdash; then the AI handles the rest.</div>
+
+  <div class="flow-grid">
+
+    <!-- Step 1 -->
+    <div class="flow-step">
+      <div class="flow-step-header">
+        <div class="flow-step-num">1</div>
+        <div>
+          <div class="flow-step-title">Upload Base Building</div>
+          <div class="flow-step-subtitle">Floor plans, lease drawings, or slab scans</div>
+        </div>
+      </div>
+      <div class="flow-tags">
+        <span class="tag blue">Upload Floor Plan Layout</span>
+        <span class="tag blue">Scan Base Building Slabs</span>
+      </div>
+    </div>
+
+    <div class="connector"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 10l5 6 5-6"/></svg></div>
+
+    <!-- Step 2 + 3 -->
+    <div class="flow-two-col">
+      <div class="flow-step">
+        <div class="flow-step-header">
+          <div class="flow-step-num">2</div>
+          <div>
+            <div class="flow-step-title">Building Type</div>
+          </div>
+        </div>
+        <div class="flow-tags">
+          <span class="tag">Stand Alone</span>
+          <span class="tag">Strip Mall</span>
+          <span class="tag">Inside Mall</span>
+          <span class="tag">High Rise</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-header">
+          <div class="flow-step-num">3</div>
+          <div>
+            <div class="flow-step-title">Project Type</div>
+          </div>
+        </div>
+        <div class="flow-tags">
+          <span class="tag">Commercial</span>
+          <span class="tag blue">Healthcare / Clinics</span>
+          <span class="tag">Office</span>
+          <span class="tag">Retail</span>
+          <span class="tag">Residential</span>
+          <span class="tag amber">Soundproof?</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 10l5 6 5-6"/></svg></div>
+
+    <!-- Step 4 -->
+    <div class="flow-step">
+      <div class="flow-step-header">
+        <div class="flow-step-num">4</div>
+        <div>
+          <div class="flow-step-title">Project Specifications</div>
+          <div class="flow-step-subtitle">Everything the AI needs to generate your package</div>
+        </div>
+      </div>
+      <div class="flow-tags">
+        <span class="tag">Plumbing Fixtures & Rooms</span>
+        <span class="tag">Equipment & Shelving</span>
+        <span class="tag">Furniture List</span>
+        <span class="tag">Project Address</span>
+        <span class="tag">Province / State / Country</span>
+        <span class="tag">Sqft</span>
+        <span class="tag">Special Notes</span>
+        <span class="tag">Budget</span>
+        <span class="tag">Timeline</span>
+      </div>
+    </div>
+
+    <div class="connector"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 10l5 6 5-6"/></svg></div>
+
+    <!-- Step 5 + 6 -->
+    <div class="flow-two-col">
+      <div class="flow-step">
+        <div class="flow-step-header">
+          <div class="flow-step-num">5</div>
+          <div>
+            <div class="flow-step-title">Room Program</div>
+          </div>
+        </div>
+        <div class="flow-tags">
+          <span class="tag blue">Add Rooms (Pre-Programmed)</span>
+          <span class="tag">Add Sizes (Optional)</span>
+          <span class="tag purple">AI Feasibility Check</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-header">
+          <div class="flow-step-num">6</div>
+          <div>
+            <div class="flow-step-title">Design Details</div>
+          </div>
+        </div>
+        <div class="flow-tags">
+          <span class="tag blue">Upload Logo / Branding</span>
+          <span class="tag blue">Inspiration Images</span>
+          <span class="tag">T-Bar Ceiling</span>
+          <span class="tag">Drywall Ceiling</span>
+          <span class="tag">Mixed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 10l5 6 5-6"/></svg></div>
+
+    <!-- Step 7 — GENERATE -->
+    <div class="flow-step generate-card" id="deliverables">
+      <div class="flow-step-header">
+        <div class="flow-step-num gen">GEN</div>
+        <div>
+          <div class="flow-step-title">Generate Package</div>
+          <div class="flow-step-subtitle">One click. 20+ professional construction documents.</div>
+        </div>
+      </div>
+
+      <div class="gen-section-label">Drawings & Plans</div>
+      <div class="gen-grid">
+        <span class="tag blue">Cover Sheet</span>
+        <span class="tag blue">Floor Plan</span>
+        <span class="tag">Demo Plan</span>
+        <span class="tag">Construction Details</span>
+        <span class="tag">Wall Types</span>
+        <span class="tag">Reflected Ceiling Plan</span>
+        <span class="tag">Millwork Layout (2D)</span>
+        <span class="tag blue">3D Renderings</span>
+      </div>
+
+      <div class="gen-section-label">Schedules & Compliance</div>
+      <div class="gen-grid">
+        <span class="tag purple">Project Code Analysis</span>
+        <span class="tag purple">Accessible Washroom (ADA)</span>
+        <span class="tag">Door Schedule</span>
+        <span class="tag">Door Hardware</span>
+        <span class="tag">Window Schedule</span>
+        <span class="tag">Finishing Schedule</span>
+      </div>
+
+      <div class="gen-section-label">MEP (Mechanical / Electrical / Plumbing)</div>
+      <div class="gen-grid">
+        <span class="tag">Electrical Layout</span>
+        <span class="tag">Plumbing Layout</span>
+        <span class="tag">HVAC Layout</span>
+        <span class="tag amber">Cross-ref Slab Scan</span>
+      </div>
+    </div>
+
+    <div class="connector"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 10l5 6 5-6"/></svg></div>
+
+    <!-- Step 8 — EDIT -->
+    <div class="flow-step">
+      <div class="flow-step-header">
+        <div class="flow-step-num">8</div>
+        <div>
+          <div class="flow-step-title">Edit & Refine</div>
+          <div class="flow-step-subtitle">Chat-based prompt box to make changes after generation</div>
+        </div>
+      </div>
+      <div class="flow-tags">
+        <span class="tag blue">Move Walls</span>
+        <span class="tag blue">Move Millwork</span>
+        <span class="tag">Add Equipment & Furniture</span>
+        <span class="tag">Add / Remove Plugs</span>
+        <span class="tag">Add / Remove Plumbing</span>
+        <span class="tag blue">Change Design & Colours (3D)</span>
+        <span class="tag purple">AI Building Code Check</span>
+        <span class="tag amber">Code Violation Alerts</span>
+      </div>
+    </div>
+
+    <div class="connector"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 10l5 6 5-6"/></svg></div>
+
+    <!-- DELIVER -->
+    <div class="flow-step" style="border-color: rgba(34,197,94,0.25); background: linear-gradient(135deg, rgba(34,197,94,0.05), rgba(59,130,246,0.03));">
+      <div class="flow-step-header" style="justify-content:center;">
+        <div>
+          <div class="flow-step-title" style="text-align:center;">System Performance Box Delivered</div>
+          <div class="flow-step-subtitle" style="text-align:center;">Complete package ready for client handoff</div>
+        </div>
+      </div>
+      <div class="flow-tags" style="justify-content:center;">
+        <span class="tag green">Final Package</span>
+        <span class="tag green">Performance Report</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- NOTES -->
+<section id="notes">
+  <div class="section-label">Key Notes</div>
+  <div class="section-title">Important considerations</div>
+  <div class="section-desc">Critical requirements from the architecture and construction workflow.</div>
+
+  <div class="notes-grid">
+    <div class="note-card">
+      <div class="note-icon"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16"/></svg></div>
+      <div class="note-text">AI must learn <strong>Building Code for each Province and State</strong>. US mostly uses a universal system.</div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M3 8h14"/></svg></div>
+      <div class="note-text">Certain items are <strong>cut-and-paste templates</strong> across all architectural drawings. They are standard.</div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon"><svg viewBox="0 0 20 20"><path d="M4 16l6-12 6 12"/><line x1="6" y1="12" x2="14" y2="12"/></svg></div>
+      <div class="note-text">Horvath has the simplest plans that work best. <strong>For architectural plans, less is more.</strong></div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon"><svg viewBox="0 0 20 20"><path d="M5 3h10v14H5z"/><path d="M8 7h4M8 10h4M8 13h2"/></svg></div>
+      <div class="note-text">Dal has <strong>50 sample plans</strong> available for reference. All measurements in <strong>Inches and Feet</strong>.</div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 7v3l2 2"/></svg></div>
+      <div class="note-text">A <strong>System Performance Box</strong> is delivered at the end of every project as a final summary.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-box">
+    <h2>Ready to build Archonek?</h2>
+    <p>The complete AI-powered construction document platform for architects and builders.</p>
+    <a href="#" class="btn-primary" style="font-size:16px; padding: 14px 32px;">
+      Let's Go
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M8 3l5 5-5 5"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Archonek &mdash; Dal Riar &mdash; &copy; 2026
+</footer>
+
+</body>
+</html>
